@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${pageTitle})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: topbar}"></header>
+<dialog th:replace="~{fragments/layout :: palette}"></dialog>
+
+<main class="page" id="main">
+  <div class="wrap stack">
+
+    <div class="page-head">
+      <div class="page-head__text">
+        <h1>Campaigns</h1>
+        <p class="page-head__sub">
+          <span th:text="${#lists.size(campaigns)}">4</span> campaigns ·
+          goal is the target, raised is the sum of every gift attached to the campaign
+        </p>
+      </div>
+      <div class="actions">
+        <a class="btn btn-primary" href="/campaigns/new">Add campaign</a>
+      </div>
+    </div>
+
+    <div class="card card--flush" th:if="${!#lists.isEmpty(campaigns)}">
+      <div class="table-wrap">
+        <table class="table table--stack">
+          <thead>
+          <tr>
+            <th scope="col">Campaign</th>
+            <th scope="col">Dates</th>
+            <th scope="col">Status</th>
+            <th scope="col" class="num">Goal</th>
+            <th scope="col" class="num">Raised</th>
+            <th scope="col" class="num">Progress</th>
+          </tr>
+          </thead>
+          <tbody>
+          <tr th:each="progress : ${campaigns}">
+            <td data-label="Campaign">
+              <a class="row-link" th:href="@{'/campaigns/' + ${progress.campaign.id}}"
+                 th:text="${progress.campaign.name}">Winter Warmth Fund</a>
+              <div class="progress-row">
+                <progress class="progress" th:value="${progress.barPercent}" max="100"
+                          th:text="${progress.percent} + '%'">42%</progress>
+              </div>
+            </td>
+            <td data-label="Dates"
+                th:text="${@fmt.dateRange(progress.campaign.startDate, progress.campaign.endDate)}">Oct 1, 2025 – Mar 31, 2026</td>
+            <td data-label="Status">
+              <span class="badge"
+                    th:classappend="${progress.campaign.status.name() == 'ACTIVE'} ? 'badge--live' : 'badge--muted'"
+                    th:text="${progress.campaign.status.label}">Active</span>
+            </td>
+            <td data-label="Goal" class="num" th:text="${@fmt.money(progress.campaign.goalAmount)}">$25,000.00</td>
+            <td data-label="Raised" class="num" th:text="${@fmt.money(progress.raised)}">$10,000.00</td>
+            <td data-label="Progress" class="num" th:text="${progress.percent} + '%'">42%</td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="empty" th:if="${#lists.isEmpty(campaigns)}">
+      <span class="empty__title">No campaigns yet</span>
+      <p>A campaign pairs a dollar goal with a date range; the progress bar is the sum of the gifts you attach
+        to it, so it corrects itself when a gift is added or removed.</p>
+      <a class="btn btn-primary" href="/campaigns/new">Create your first campaign</a>
+    </div>
+  </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<script src="/js/app.js" defer></script>
+</body>
+</html>

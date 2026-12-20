@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${pageTitle})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: topbar}"></header>
+<dialog th:replace="~{fragments/layout :: palette}"></dialog>
+
+<main class="page" id="main">
+  <div class="wrap stack">
+
+    <div class="page-head">
+      <div class="page-head__text">
+        <p class="micro"><a href="/pledges">← Pledges</a></p>
+        <h1 th:text="'Pledge — ' + ${summary.pledge.donor.fullName}">Pledge — Priya Raghunathan</h1>
+        <p class="page-head__sub">
+          <span class="badge badge--done" th:if="${summary.fullyPaid()}">Fully paid</span>
+          <span class="badge" th:classappend="${summary.pledge.status.name() == 'ACTIVE'} ? 'badge--live' : 'badge--muted'"
+                th:unless="${summary.fullyPaid()}" th:text="${summary.pledge.status.label}">Active</span>
+          <span th:text="' · ' + ${summary.pledge.installmentCount} + ' ' + ${summary.pledge.frequency.label} + ' installments'">· 4 monthly installments</span>
+        </p>
+      </div>
+      <div class="actions">
+        <a class="btn" th:href="@{'/donors/' + ${summary.pledge.donor.id}}">Donor page</a>
+        <a class="btn btn-ghost" href="/pledges">All pledges</a>
+      </div>
+    </div>
+
+    <section class="card" aria-label="Pledge summary">
+      <div class="grid-tiles">
+        <div class="tile">
+          <span class="tile__label">Pledged</span>
+          <span class="tile__value" th:text="${@fmt.money(summary.pledge.totalAmount)}">$1,200.00</span>
+        </div>
+        <div class="tile">
+          <span class="tile__label">Paid</span>
+          <span class="tile__value" th:text="${@fmt.money(summary.paid)}">$600.00</span>
+        </div>
+        <div class="tile">
+          <span class="tile__label">Outstanding</span>
+          <span class="tile__value" th:text="${@fmt.money(summary.outstanding)}">$600.00</span>
+        </div>
+        <div class="tile">
+          <span class="tile__label">Campaign</span>
+          <span class="tile__value tile__value--text">
+            <a th:if="${summary.pledge.campaign != null}" th:href="@{'/campaigns/' + ${summary.pledge.campaign.id}}"
+               th:text="${summary.pledge.campaign.name}">Library Renovation</a>
+            <span th:if="${summary.pledge.campaign == null}" class="muted">Unassigned</span>
+          </span>
+        </div>
+      </div>
+      <div class="progress-row">
+        <progress class="progress" th:value="${summary.barPercent}" max="100" th:text="${summary.percent} + '%'">50%</progress>
+        <div class="progress-row__legend">
+          <span th:text="${summary.percent} + '% of the schedule is paid'">50% of the schedule is paid</span>
+          <span th:text="'Starts ' + ${@fmt.date(summary.pledge.startDate)}">Starts Jan 15, 2026</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="card" aria-label="Installment schedule">
+      <div class="card__head">
+        <h2>Installment schedule</h2>
+        <span class="micro" th:text="${#lists.size(installments)} + ' installments'">4 installments</span>
+      </div>
+
+      <div class="table-wrap">
+        <table class="table table--stack">
+          <thead>
+          <tr>
+            <th scope="col" class="num">#</th>
+            <th scope="col">Due date</th>
+            <th scope="col" class="num">Amount</th>
+            <th scope="col">Status</th>
+            <th scope="col">Paid on</th>
+            <th scope="col"><span class="micro">Action</span></th>
+          </tr>
+          </thead>
+          <tbody>
+          <tr th:each="installment : ${installments}">
+            <td data-label="#" class="num" th:text="${installment.sequence}">1</td>
+            <td data-label="Due date" th:text="${@fmt.date(installment.dueDate)}">Jan 15, 2026</td>
+            <td data-label="Amount" class="num" th:text="${@fmt.money(installment.amount)}">$300.00</td>
+            <td data-label="Status">
+              <span class="badge" th:classappend="${installment.paid} ? 'badge--done' : 'badge--live'"
+                    th:text="${installment.status.label}">Due</span>
+            </td>
+            <td data-label="Paid on" th:text="${installment.paidDate != null} ? ${@fmt.date(installment.paidDate)} : '—'">—</td>
+            <td data-label="">
+              <div class="table__actions">
+                <form th:unless="${installment.paid}" method="post"
+                      th:action="@{'/pledges/' + ${summary.pledge.id} + '/installments/' + ${installment.id} + '/pay'}">
+                  <button type="submit" class="btn btn--sm" data-busy="Saving…">Mark paid</button>
+                </form>
+                <span class="muted micro" th:if="${installment.paid}">Settled</span>
+              </div>
+            </td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<script src="/js/app.js" defer></script>
+</body>
+</html>

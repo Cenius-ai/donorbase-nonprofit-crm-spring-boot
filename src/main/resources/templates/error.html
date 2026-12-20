@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Something went wrong')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: topbar}"></header>
+<dialog th:replace="~{fragments/layout :: palette}"></dialog>
+
+<main class="page" id="main">
+  <div class="wrap">
+    <div class="card stack">
+      <p class="micro" th:text="${status} + ' · Error'">500 · Error</p>
+      <h1 th:text="${status == 404} ? 'That page does not exist' : 'Something went wrong on our side'">Something went wrong on our side</h1>
+      <p class="muted" th:if="${status == 404}">The link may be out of date. Try the dashboard, or search with ⌘K.</p>
+      <p class="muted" th:if="${status != 404}">The action could not be completed. Try again, and if it keeps failing
+        check the server log for the underlying error.</p>
+      <div class="actions">
+        <a class="btn btn-primary" href="/dashboard">Back to dashboard</a>
+        <a class="btn btn-ghost" href="/donors">Donors</a>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<script src="/js/app.js" defer></script>
+</body>
+</html>

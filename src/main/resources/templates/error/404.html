@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Not found')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: topbar}"></header>
+<dialog th:replace="~{fragments/layout :: palette}"></dialog>
+
+<main class="page" id="main">
+  <div class="wrap">
+    <div class="card stack">
+      <p class="micro">404 · Not found</p>
+      <h1>We could not find that record</h1>
+      <p class="muted" th:text="${message} ?: 'The page or record you asked for does not exist.'">The page or record you asked for does not exist.</p>
+      <div class="actions">
+        <a class="btn btn-primary" th:href="${backHref} ?: '/dashboard'" th:text="${backLabel} ?: 'Back to dashboard'">Back to dashboard</a>
+        <a class="btn btn-ghost" href="/donors">Donors</a>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<script src="/js/app.js" defer></script>
+</body>
+</html>

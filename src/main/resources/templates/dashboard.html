@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${pageTitle})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: topbar}"></header>
+<dialog th:replace="~{fragments/layout :: palette}"></dialog>
+
+<main class="page" id="main">
+  <div class="wrap stack">
+
+    <div class="page-head">
+      <div class="page-head__text">
+        <h1>Dashboard</h1>
+        <p class="page-head__sub">
+          <span class="live-dot" aria-hidden="true"></span>
+          <span th:text="${view.year}">2026</span> giving year · updated <span th:text="${@fmt.relative(today)}">Today</span>
+        </p>
+      </div>
+      <div class="actions">
+        <a class="btn" href="/donors/new">Add donor</a>
+        <a class="btn btn-primary" href="/gifts/new">Record a gift</a>
+      </div>
+    </div>
+
+    <section class="grid-tiles" aria-label="Headline totals">
+      <div class="tile">
+        <span class="tile__label">Total raised</span>
+        <span class="tile__value" th:text="${@fmt.money(view.totalRaised)}">$0.00</span>
+        <span class="tile__foot">
+          <span class="delta" th:if="${view.growthPercent != null}"
+                th:text="${view.growthPercent >= 0 ? '▲ ' + view.growthPercent + '% vs last year' : '▼ ' + (-view.growthPercent) + '% vs last year'}">▲ 12% vs last year</span>
+          <span th:if="${view.growthPercent == null}">No prior-year gifts to compare yet</span>
+        </span>
+      </div>
+      <div class="tile">
+        <span class="tile__label">Donors</span>
+        <span class="tile__value" th:text="${view.donorCount}">0</span>
+        <span class="tile__foot"><a href="/donors">Open the directory</a></span>
+      </div>
+      <div class="tile">
+        <span class="tile__label">Active campaigns</span>
+        <span class="tile__value" th:text="${view.activeCampaigns}">0</span>
+        <span class="tile__foot"><a href="/campaigns">See progress</a></span>
+      </div>
+      <div class="tile">
+        <span class="tile__label">Outstanding pledges</span>
+        <span class="tile__value" th:text="${@fmt.money(view.outstandingPledges)}">$0.00</span>
+        <span class="tile__foot">
+          <a href="/pledges" th:text="${view.pledgeCount} + ' pledges on file'">3 pledges on file</a>
+        </span>
+      </div>
+    </section>
+
+    <div class="grid-2">
+      <section class="stack" aria-label="Campaign progress">
+        <div class="card">
+          <div class="card__head">
+            <h2>Campaign progress</h2>
+            <a class="link-quiet" href="/campaigns">All campaigns</a>
+          </div>
+
+          <div class="stack--tight" th:if="${!#lists.isEmpty(view.campaigns)}">
+            <article class="card card--inset" th:each="progress : ${view.campaigns}">
+              <div class="split">
+                <a class="row-link" th:href="@{'/campaigns/' + ${progress.campaign.id}}"
+                   th:text="${progress.campaign.name}">Winter Warmth Fund</a>
+                <span class="badge"
+                      th:classappend="${progress.campaign.status.name() == 'ACTIVE'} ? 'badge--live' : 'badge--muted'"
+                      th:text="${progress.campaign.status.label}">Active</span>
+              </div>
+              <div class="progress-row">
+                <progress class="progress" th:value="${progress.barPercent}" max="100"
+                          th:text="${progress.percent} + '%'">42%</progress>
+                <div class="progress-row__legend">
+                  <span th:text="${@fmt.money(progress.raised)} + ' of ' + ${@fmt.money(progress.campaign.goalAmount)}">$12,000.00 of $25,000.00</span>
+                  <span th:text="${progress.percent} + '%'">42%</span>
+                </div>
+              </div>
+            </article>
+          </div>
+
+          <div class="empty" th:if="${#lists.isEmpty(view.campaigns)}">
+            <span class="empty__title">No campaigns yet</span>
+            <p>Start with a goal and a date range — gifts you record will fill the progress bar automatically.</p>
+            <a class="btn btn-primary" href="/campaigns/new">Create your first campaign</a>
+          </div>
+        </div>
+      </section>
+
+      <section class="stack" aria-label="Recent activity and shortcuts">
+        <div class="card">
+          <div class="card__head">
+            <h2>Recent gifts</h2>
+            <a class="link-quiet" href="/gifts/new">Record</a>
+          </div>
+
+          <ul class="glyph-list" th:if="${!#lists.isEmpty(view.recentGifts)}">
+            <li th:each="gift : ${view.recentGifts}">
+              <span class="glyph-list__main">
+                <a th:href="@{'/donors/' + ${gift.donor.id}}" th:text="${gift.donor.fullName}">Amara Okafor</a>
+                <span class="meta"
+                      th:text="${ ' · ' + (gift.campaign != null ? gift.campaign.name : 'Unassigned') + ' · ' + @fmt.date(gift.donatedAt) }">· Winter Warmth Fund · Feb 3, 2026</span>
+              </span>
+              <span class="glyph-list__value" th:text="${@fmt.money(gift.amount)}">$2,500.00</span>
+            </li>
+          </ul>
+
+          <div class="empty" th:if="${#lists.isEmpty(view.recentGifts)}">
+            <span class="empty__title">No gifts recorded yet</span>
+            <p>Add your first donor, then record a gift against them — totals and campaign progress update
+              everywhere immediately.</p>
+            <div class="actions">
+              <a class="btn btn-primary" href="/donors/new">Add your first donor</a>
+              <a class="btn" href="/campaigns/new">Create a campaign</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card__head">
+            <h2>Pinned</h2>
+            <span class="micro">⌘K to jump</span>
+          </div>
+          <ul class="glyph-list">
+            <li>
+              <span class="glyph-list__main"><a href="/donors">Donor directory</a>
+                <span class="meta"> — search by name or email, lifetime given at a glance</span></span>
+            </li>
+            <li>
+              <span class="glyph-list__main"><a href="/pledges">Pledge schedules</a>
+                <span class="meta"> — dated installments, mark payments as they land</span></span>
+            </li>
+            <li>
+              <span class="glyph-list__main"><a href="/donors">Year-end statements</a>
+                <span class="meta"> — open any donor and choose “Year-end statement”</span></span>
+            </li>
+          </ul>
+        </div>
+      </section>
+    </div>
+  </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<script src="/js/app.js" defer></script>
+</body>
+</html>

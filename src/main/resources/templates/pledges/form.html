@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${pageTitle})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: topbar}"></header>
+<dialog th:replace="~{fragments/layout :: palette}"></dialog>
+
+<main class="page" id="main">
+  <div class="wrap stack">
+
+    <div class="page-head">
+      <div class="page-head__text">
+        <p class="micro"><a href="/pledges">← Pledges</a></p>
+        <h1>New pledge</h1>
+        <p class="page-head__sub">The whole schedule is generated and saved when you save the pledge — one dated
+          installment per period, starting on the start date.</p>
+      </div>
+    </div>
+
+    <form class="card form" method="post" th:action="@{/pledges}" th:object="${form}" novalidate>
+      <div class="form-grid">
+        <div class="field">
+          <label for="donorId">Donor <span class="muted">(required)</span></label>
+          <select id="donorId" th:field="*{donorId}" required
+                  th:attr="aria-invalid=${#fields.hasErrors('donorId')} ? 'true' : null">
+            <option value="">Select a donor…</option>
+            <option th:each="option : ${donorOptions}" th:value="${option.id}"
+                    th:text="${option.fullName + (option.email != null ? ' · ' + option.email : '')}">Priya Raghunathan</option>
+          </select>
+          <p class="field__error" th:if="${#fields.hasErrors('donorId')}" th:errors="*{donorId}">Select a donor</p>
+        </div>
+
+        <div class="field">
+          <label for="campaignId">Campaign</label>
+          <select id="campaignId" th:field="*{campaignId}">
+            <option value="">No campaign</option>
+            <option th:each="option : ${campaignOptions}" th:value="${option.id}"
+                    th:text="${option.name}">Library Renovation</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="totalAmount">Pledged total (USD) <span class="muted">(required)</span></label>
+          <input type="number" id="totalAmount" th:field="*{totalAmount}" min="0.01" step="0.01"
+                 inputmode="decimal" placeholder="1200.00"
+                 th:attr="aria-invalid=${#fields.hasErrors('totalAmount')} ? 'true' : null">
+          <p class="field__error" th:if="${#fields.hasErrors('totalAmount')}" th:errors="*{totalAmount}">Enter a total above $0.00</p>
+        </div>
+
+        <div class="field">
+          <label for="installmentCount">Installments <span class="muted">(1–60)</span></label>
+          <input type="number" id="installmentCount" th:field="*{installmentCount}" min="1" max="60" step="1"
+                 inputmode="numeric"
+                 th:attr="aria-invalid=${#fields.hasErrors('installmentCount')} ? 'true' : null">
+          <p class="field__hint">The total is split evenly; any rounding remainder lands on the final installment.</p>
+          <p class="field__error" th:if="${#fields.hasErrors('installmentCount')}" th:errors="*{installmentCount}">Use between 1 and 60</p>
+        </div>
+
+        <div class="field">
+          <label for="frequency">Frequency</label>
+          <select id="frequency" th:field="*{frequency}">
+            <option th:each="option : ${frequencies}" th:value="${option}" th:text="${option.label}">Monthly</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="startDate">First installment due <span class="muted">(required)</span></label>
+          <input type="date" id="startDate" th:field="*{startDate}"
+                 th:attr="aria-invalid=${#fields.hasErrors('startDate')} ? 'true' : null">
+          <p class="field__error" th:if="${#fields.hasErrors('startDate')}" th:errors="*{startDate}">Choose a start date</p>
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary" data-busy="Creating schedule…">Create pledge</button>
+        <a class="btn btn-ghost" href="/pledges">Cancel</a>
+      </div>
+    </form>
+  </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<script src="/js/app.js" defer></script>
+</body>
+</html>

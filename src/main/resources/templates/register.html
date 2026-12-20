@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Create account')}"></head>
+<body>
+<main class="auth-shell">
+  <div class="auth-card">
+    <div>
+      <div class="auth-card__brand">
+        <span class="brand__mark" aria-hidden="true">◆</span>
+        <span>Donorbase</span>
+      </div>
+      <p class="auth-card__purpose">Create an account for this Donorbase instance. Accounts share one
+        organisation's book of donors and campaigns.</p>
+    </div>
+
+    <form class="form" th:action="@{/register}" method="post" th:object="${form}">
+      <div class="field">
+        <label for="displayName">Your name</label>
+        <input type="text" id="displayName" th:field="*{displayName}" autocomplete="name" required
+               placeholder="Casey Rivera" th:attr="aria-invalid=${#fields.hasErrors('displayName')} ? 'true' : null">
+        <p class="field__error" th:if="${#fields.hasErrors('displayName')}" th:errors="*{displayName}">Enter your name</p>
+      </div>
+      <div class="field">
+        <label for="email">Email</label>
+        <input type="email" id="email" th:field="*{email}" autocomplete="username" required
+               placeholder="you@organisation.org" th:attr="aria-invalid=${#fields.hasErrors('email')} ? 'true' : null">
+        <p class="field__error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}">Enter a valid email</p>
+      </div>
+      <div class="field">
+        <label for="password">Password</label>
+        <div class="password-field">
+          <input type="password" id="password" th:field="*{password}" autocomplete="new-password" required
+                 placeholder="At least 8 characters"
+                 th:attr="aria-invalid=${#fields.hasErrors('password')} ? 'true' : null">
+          <button type="button" class="password-toggle" data-toggle-password="password" aria-pressed="false">Show</button>
+        </div>
+        <p class="field__hint">At least 8 characters. Stored as a BCrypt hash, never in plain text.</p>
+        <p class="field__error" th:if="${#fields.hasErrors('password')}" th:errors="*{password}">Use at least 8 characters</p>
+      </div>
+      <div class="field">
+        <label for="confirmPassword">Confirm password</label>
+        <input type="password" id="confirmPassword" th:field="*{confirmPassword}" autocomplete="new-password" required
+               placeholder="Repeat your password"
+               th:attr="aria-invalid=${#fields.hasErrors('confirmPassword')} ? 'true' : null">
+        <p class="field__error" th:if="${#fields.hasErrors('confirmPassword')}" th:errors="*{confirmPassword}">Passwords must match</p>
+      </div>
+      <button type="submit" class="btn btn-primary btn--full" data-busy="Creating account…">Create account</button>
+    </form>
+
+    <div class="auth-foot">
+      <span>Already have an account? <a href="/login">Sign in</a></span>
+    </div>
+  </div>
+</main>
+<script src="/js/app.js" defer></script>
+</body>
+</html>

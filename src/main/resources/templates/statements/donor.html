@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${pageTitle})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: topbar}"></header>
+<dialog th:replace="~{fragments/layout :: palette}"></dialog>
+
+<main class="page" id="main">
+  <div class="wrap stack">
+
+    <div class="page-head no-print">
+      <div class="page-head__text">
+        <p class="micro"><a th:href="@{'/donors/' + ${statement.donor.id}}">← Donor page</a></p>
+        <h1>Year-end giving statement</h1>
+        <p class="page-head__sub">A per-donor, per-year summary of every gift on record, ready to print and hand
+          over.</p>
+      </div>
+      <div class="actions">
+        <form method="get" class="search-bar" th:action="@{'/donors/' + ${statement.donor.id} + '/statement'}">
+          <label class="micro" for="year">Tax year</label>
+          <select id="year" name="year">
+            <option th:each="option : ${statement.years}" th:value="${option}" th:text="${option}"
+                    th:selected="${option == statement.year}">2026</option>
+          </select>
+          <button type="submit" class="btn btn--sm">Show year</button>
+        </form>
+        <button type="button" class="btn btn-primary" data-print>Print statement</button>
+      </div>
+    </div>
+
+    <article class="card" aria-label="Giving statement">
+      <div class="statement-header">
+        <div>
+          <p class="micro">Issued by</p>
+          <p class="tile__value tile__value--text" th:text="${@org.name}">Riverbend Community Foundation</p>
+          <p class="meta" th:text="${@org.address}">214 Mill Street, Springfield, IL 62704</p>
+          <p class="meta" th:text="${@org.taxId}">Tax identification available on request</p>
+        </div>
+        <div>
+          <p class="micro">Statement for</p>
+          <p class="tile__value tile__value--text" th:text="${statement.donor.fullName}">Amara Okafor</p>
+          <address class="address" th:if="${statement.donor.hasPostalAddress()}">
+            <span th:if="${statement.donor.street != null}" th:text="${statement.donor.street}">218 Larkspur Lane</span>
+            <br th:if="${statement.donor.street != null}">
+            <span th:text="${(statement.donor.city ?: '') + (statement.donor.state != null ? (statement.donor.city != null ? ', ' : '') + statement.donor.state : '') + (statement.donor.postalCode != null ? ' ' + statement.donor.postalCode : '')}">Oakland, CA 94611</span>
+          </address>
+          <p class="meta" th:text="${statement.donor.email ?: 'No email on file'}">amara.okafor@example.com</p>
+        </div>
+      </div>
+
+      <div class="card__head u-mt-8">
+        <h2 th:text="'Gifts in ' + ${statement.year}">Gifts in 2026</h2>
+        <span class="micro" th:text="${statement.giftCount} + ' gifts'">2 gifts</span>
+      </div>
+
+      <div class="table-wrap" th:if="${!#lists.isEmpty(statement.gifts)}">
+        <table class="table">
+          <thead>
+          <tr>
+            <th scope="col">Date</th>
+            <th scope="col">Campaign</th>
+            <th scope="col">Method</th>
+            <th scope="col" class="num">Amount</th>
+          </tr>
+          </thead>
+          <tbody>
+          <tr th:each="gift : ${statement.gifts}">
+            <td th:text="${@fmt.date(gift.donatedAt)}">Feb 3, 2026</td>
+            <td th:text="${gift.campaign != null ? gift.campaign.name : 'General fund'}">Winter Warmth Fund</td>
+            <td th:text="${gift.method.label}">Check</td>
+            <td class="num" th:text="${@fmt.money(gift.amount)}">$2,500.00</td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p class="empty u-pad-5" th:if="${#lists.isEmpty(statement.gifts)}">
+        No gifts recorded for this year.
+      </p>
+
+      <div class="statement-total">
+        <span th:text="'Total given in ' + ${statement.year} + ' · ' + ${statement.giftCount} + ' gifts'">Total given in 2026 · 2 gifts</span>
+        <span th:text="${@fmt.money(statement.total)}">$2,500.00</span>
+      </div>
+
+      <p class="meta u-mt-6">
+        Thank you for supporting our work. No goods or services were exchanged for these contributions.
+        Keep this statement for your tax records.
+      </p>
+    </article>
+  </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<script src="/js/app.js" defer></script>
+</body>
+</html>

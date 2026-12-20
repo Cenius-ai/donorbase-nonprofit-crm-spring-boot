@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head(${pageTitle})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: topbar}"></header>
+<dialog th:replace="~{fragments/layout :: palette}"></dialog>
+
+<main class="page" id="main">
+  <div class="wrap stack">
+
+    <div class="page-head">
+      <div class="page-head__text">
+        <h1>Donorbase — the donor CRM for small nonprofits</h1>
+        <p class="page-head__sub">
+          <span class="live-dot" aria-hidden="true"></span>
+          Donors, gifts, campaigns measured against a goal, pledge schedules and year-end statements.
+          Self-hosted, offline, one command to run.
+        </p>
+      </div>
+      <div class="actions">
+        <a class="btn btn-primary" href="/login" sec:authorize="!isAuthenticated()">Sign in</a>
+        <a class="btn" href="/register" sec:authorize="!isAuthenticated()">Create account</a>
+        <a class="btn btn-primary" href="/dashboard" sec:authorize="isAuthenticated()">Open dashboard</a>
+        <a class="btn" href="/donors" sec:authorize="isAuthenticated()">Donors</a>
+      </div>
+    </div>
+
+    <section class="grid-tiles" aria-label="Live totals">
+      <div class="tile">
+        <span class="tile__label">Raised to date</span>
+        <span class="tile__value" th:text="${@fmt.money(view.totalRaised)}">$24,300.00</span>
+        <span class="tile__foot"
+              th:text="${'In ' + view.year + ': ' + @fmt.money(view.thisYearRaised)}">In 2026: $18,000.00</span>
+      </div>
+      <div class="tile">
+        <span class="tile__label">Donors on file</span>
+        <span class="tile__value" th:text="${view.donorCount}">12</span>
+        <span class="tile__foot">Contacts with giving history</span>
+      </div>
+      <div class="tile">
+        <span class="tile__label">Active campaigns</span>
+        <span class="tile__value" th:text="${view.activeCampaigns}">3</span>
+        <span class="tile__foot">Tracked against a goal</span>
+      </div>
+      <div class="tile">
+        <span class="tile__label">Outstanding pledges</span>
+        <span class="tile__value" th:text="${@fmt.money(view.outstandingPledges)}">$3,275.00</span>
+        <span class="tile__foot" th:text="${view.pledgeCount} + ' installment schedules on file'">3 installment schedules on file</span>
+      </div>
+    </section>
+
+    <div class="grid-2">
+      <section class="card" aria-label="Campaigns">
+        <div class="card__head">
+          <h2>Campaigns</h2>
+          <span class="micro">Goal vs. raised</span>
+        </div>
+
+        <div class="stack--tight" th:if="${!#lists.isEmpty(view.campaigns)}">
+          <article class="card card--inset" th:each="progress : ${view.campaigns}">
+            <div class="split">
+              <span class="table__strong" th:text="${progress.campaign.name}">Winter Warmth Fund</span>
+              <span class="badge"
+                    th:classappend="${progress.campaign.status.name() == 'ACTIVE'} ? 'badge--live' : 'badge--muted'"
+                    th:text="${progress.campaign.status.label}">Active</span>
+            </div>
+            <div class="progress-row">
+              <progress class="progress" th:value="${progress.barPercent}" max="100"
+                        th:text="${progress.percent} + '%'">35%</progress>
+              <div class="progress-row__legend">
+                <span th:text="${@fmt.money(progress.raised)} + ' of ' + ${@fmt.money(progress.campaign.goalAmount)}">$8,750.00 of $25,000.00</span>
+                <span th:text="${progress.percent} + '%'">35%</span>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <div class="empty" th:if="${#lists.isEmpty(view.campaigns)}">
+          <span class="empty__title">No campaigns yet</span>
+          <p>This instance is installed but has no campaigns on file. Sign in to create the first one.</p>
+          <a class="btn btn-primary" href="/login">Sign in to get started</a>
+        </div>
+      </section>
+
+      <section class="card" aria-label="Recent gifts and demo access">
+        <div class="card__head">
+          <h2>Recent gifts</h2>
+          <a class="link-quiet" href="/login">Sign in</a>
+        </div>
+
+        <ul class="glyph-list" th:if="${!#lists.isEmpty(view.recentGifts)}">
+          <li th:each="gift : ${view.recentGifts}">
+            <span class="glyph-list__main">
+              <span class="table__strong" th:text="${gift.donor.fullName}">Amara Okafor</span>
+              <span class="meta"
+                    th:text="${ ' · ' + (gift.campaign != null ? gift.campaign.name : 'Unassigned') + ' · ' + @fmt.relative(gift.donatedAt) }">· Winter Warmth Fund · 9 days ago</span>
+            </span>
+            <span class="glyph-list__value" th:text="${@fmt.money(gift.amount)}">$2,500.00</span>
+          </li>
+        </ul>
+
+        <div class="empty" th:if="${#lists.isEmpty(view.recentGifts)}">
+          <span class="empty__title">No gifts recorded yet</span>
+          <p>Sign in and record the first gift — the totals above read from the same ledger.</p>
+          <a class="btn btn-primary" href="/login">Sign in</a>
+        </div>
+
+        <div class="demo-hint u-mt-6" sec:authorize="!isAuthenticated()">
+          <span class="micro">Demo account</span>
+          <span class="demo-hint__cred">Demo: cenius@cenius.ai / cenius</span>
+          <span class="muted">The seeded operator owns the sample donors, campaigns and pledges.</span>
+          <a class="btn btn--sm" href="/login">Sign in with the demo account</a>
+        </div>
+      </section>
+    </div>
+
+    <section class="card" aria-label="What Donorbase does">
+      <div class="card__head">
+        <h2>What you get</h2>
+        <span class="micro">Self-hosted · no outbound network</span>
+      </div>
+      <ul class="glyph-list">
+        <li><span class="glyph-list__main">Donor directory with contact details, notes and lifetime giving</span></li>
+        <li><span class="glyph-list__main">Campaigns measured against a goal, with progress derived from the gift ledger</span></li>
+        <li><span class="glyph-list__main">Pledge schedules with dated installments you tick off as money arrives</span></li>
+        <li><span class="glyph-list__main">Printable year-end giving statements per donor, per tax year</span></li>
+      </ul>
+    </section>
+  </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<script src="/js/app.js" defer></script>
+</body>
+</html>

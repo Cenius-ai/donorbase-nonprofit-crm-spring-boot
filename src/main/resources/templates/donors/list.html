@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${pageTitle})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: topbar}"></header>
+<dialog th:replace="~{fragments/layout :: palette}"></dialog>
+
+<main class="page" id="main">
+  <div class="wrap stack">
+
+    <div class="page-head">
+      <div class="page-head__text">
+        <h1>Donors</h1>
+        <p class="page-head__sub">
+          <span th:text="${#lists.size(rows)}">0</span> shown ·
+          <span th:text="${totalDonors}">0</span> donors on file
+        </p>
+      </div>
+      <div class="actions">
+        <a class="btn btn-primary" href="/donors/new">Add donor</a>
+      </div>
+    </div>
+
+    <form class="card" method="get" action="/donors" role="search">
+      <div class="search-bar">
+        <label class="micro" for="q">Search donors</label>
+        <input type="search" id="q" name="q" th:value="${query}" placeholder="Name or email…"
+               autocomplete="off" aria-describedby="search-hint">
+        <button type="submit" class="btn">Search</button>
+        <a class="btn btn-ghost" href="/donors" th:if="${!#strings.isEmpty(query)}">Clear search</a>
+      </div>
+      <p class="field__hint" id="search-hint">Matches first name, last name, full name or email.</p>
+    </form>
+
+    <div class="card card--flush" th:if="${!#lists.isEmpty(rows)}">
+      <div class="table-wrap">
+        <table class="table table--stack">
+          <caption class="micro u-caption">Donor directory, alphabetical by last name</caption>
+          <thead>
+          <tr>
+            <th scope="col">Donor</th>
+            <th scope="col">Email</th>
+            <th scope="col">Phone</th>
+            <th scope="col" class="num">Lifetime given</th>
+            <th scope="col" class="num">Gifts</th>
+          </tr>
+          </thead>
+          <tbody>
+          <tr th:each="row : ${rows}">
+            <td data-label="Donor">
+              <a class="row-link" th:href="@{'/donors/' + ${row.donor.id}}"
+                 th:text="${row.donor.fullName}">Amara Okafor</a>
+            </td>
+            <td data-label="Email" th:text="${row.donor.email ?: '—'}">amara.okafor@example.com</td>
+            <td data-label="Phone" th:text="${row.donor.phone ?: '—'}">(415) 555-0142</td>
+            <td data-label="Lifetime given" class="num" th:text="${@fmt.money(row.lifetimeTotal)}">$12,000.00</td>
+            <td data-label="Gifts" class="num" th:text="${row.giftCount}">2</td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="empty" th:if="${#lists.isEmpty(rows) and #strings.isEmpty(query)}">
+      <span class="empty__title">No donors yet</span>
+      <p>A donor record holds contact details and every gift you record against it, plus the year-end
+        statement you can hand to the donor.</p>
+      <a class="btn btn-primary" href="/donors/new">Add your first donor</a>
+    </div>
+
+    <div class="empty" th:if="${#lists.isEmpty(rows) and !#strings.isEmpty(query)}">
+      <span class="empty__title" th:text="'No donors match “' + ${query} + '”'">No donors match</span>
+      <p>Check the spelling, or search by email instead of name.</p>
+      <a class="btn" href="/donors">Clear search</a>
+    </div>
+  </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<script src="/js/app.js" defer></script>
+</body>
+</html>

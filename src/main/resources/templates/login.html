@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Sign in')}"></head>
+<body>
+<main class="auth-shell">
+  <div class="auth-card">
+    <div>
+      <div class="auth-card__brand">
+        <span class="brand__mark" aria-hidden="true">◆</span>
+        <span>Donorbase</span>
+      </div>
+      <p class="auth-card__purpose">Sign in to your donor book — contacts and giving history, campaign progress,
+        pledge schedules and year-end statements.</p>
+    </div>
+
+    <div class="alert alert--error" role="alert" th:if="${hasError}">
+      <span>Email or password is incorrect.</span>
+    </div>
+    <div class="alert alert--info" role="status" th:if="${justSignedOut}">
+      <span>You have signed out.</span>
+    </div>
+    <div class="alert alert--error" role="alert" th:if="${sessionExpired}">
+      <span>Your session expired. Sign in again to continue.</span>
+    </div>
+
+    <form class="form" th:action="@{/login}" method="post">
+      <div class="field">
+        <label for="email">Email</label>
+        <input type="email" id="email" name="email" autocomplete="username" required
+               placeholder="you@organisation.org" autofocus>
+      </div>
+      <div class="field">
+        <label for="password">Password</label>
+        <div class="password-field">
+          <input type="password" id="password" name="password" autocomplete="current-password" required
+                 placeholder="Your password">
+          <button type="button" class="password-toggle" data-toggle-password="password" aria-pressed="false">Show</button>
+        </div>
+      </div>
+      <button type="submit" class="btn btn-primary btn--full" data-busy="Signing in…">Sign in</button>
+    </form>
+
+    <div class="demo-hint">
+      <span class="micro">Try the demo</span>
+      <span class="demo-hint__cred">Demo: cenius@cenius.ai / cenius</span>
+      <span class="muted">This seeded account already owns the sample donors, campaigns and pledges.</span>
+      <button type="button" class="btn btn--sm" data-demo-fill
+              data-demo-email="cenius@cenius.ai" data-demo-password="cenius">Use this account</button>
+    </div>
+
+    <div class="auth-foot">
+      <span>New here? <a href="/register">Create an account</a></span>
+      <span class="mono">self-hosted · no outbound network</span>
+    </div>
+  </div>
+</main>
+<script src="/js/app.js" defer></script>
+</body>
+</html>

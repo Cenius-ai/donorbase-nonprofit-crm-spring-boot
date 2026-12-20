@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${pageTitle})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: topbar}"></header>
+<dialog th:replace="~{fragments/layout :: palette}"></dialog>
+
+<main class="page" id="main">
+  <div class="wrap stack">
+
+    <div class="page-head">
+      <div class="page-head__text">
+        <h1>Pledges</h1>
+        <p class="page-head__sub">Multi-installment commitments with a dated schedule. Outstanding is what is still
+          due across every schedule.</p>
+      </div>
+      <div class="actions">
+        <a class="btn btn-primary" href="/pledges/new">New pledge</a>
+      </div>
+    </div>
+
+    <div class="grid-tiles" aria-label="Pledge totals" th:if="${!#lists.isEmpty(pledges)}">
+      <div class="tile">
+        <span class="tile__label">Total pledged</span>
+        <span class="tile__value" th:text="${@fmt.money(totalPledged)}">$4,300.00</span>
+      </div>
+      <div class="tile">
+        <span class="tile__label">Paid</span>
+        <span class="tile__value" th:text="${@fmt.money(totalPaid)}">$1,800.00</span>
+      </div>
+      <div class="tile">
+        <span class="tile__label">Outstanding</span>
+        <span class="tile__value" th:text="${@fmt.money(totalOutstanding)}">$2,500.00</span>
+      </div>
+      <div class="tile">
+        <span class="tile__label">Schedules</span>
+        <span class="tile__value" th:text="${#lists.size(pledges)}">3</span>
+      </div>
+    </div>
+
+    <div class="card card--flush" th:if="${!#lists.isEmpty(pledges)}">
+      <div class="table-wrap">
+        <table class="table table--stack">
+          <thead>
+          <tr>
+            <th scope="col">Donor</th>
+            <th scope="col">Campaign</th>
+            <th scope="col" class="num">Total</th>
+            <th scope="col" class="num">Paid</th>
+            <th scope="col" class="num">Outstanding</th>
+            <th scope="col">Status</th>
+            <th scope="col"><span class="micro">Schedule</span></th>
+          </tr>
+          </thead>
+          <tbody>
+          <tr th:each="summary : ${pledges}">
+            <td data-label="Donor">
+              <a class="row-link" th:href="@{'/donors/' + ${summary.pledge.donor.id}}"
+                 th:text="${summary.pledge.donor.fullName}">Priya Raghunathan</a>
+            </td>
+            <td data-label="Campaign">
+              <a th:if="${summary.pledge.campaign != null}" th:href="@{'/campaigns/' + ${summary.pledge.campaign.id}}"
+                 th:text="${summary.pledge.campaign.name}">Library Renovation</a>
+              <span th:if="${summary.pledge.campaign == null}" class="muted">Unassigned</span>
+            </td>
+            <td data-label="Total" class="num" th:text="${@fmt.money(summary.pledge.totalAmount)}">$1,200.00</td>
+            <td data-label="Paid" class="num" th:text="${@fmt.money(summary.paid)}">$600.00</td>
+            <td data-label="Outstanding" class="num" th:text="${@fmt.money(summary.outstanding)}">$600.00</td>
+            <td data-label="Status">
+              <span class="badge"
+                    th:classappend="${summary.pledge.status.name() == 'ACTIVE'} ? 'badge--live' : 'badge--muted'"
+                    th:text="${summary.pledge.status.label}">Active</span>
+            </td>
+            <td data-label="">
+              <div class="table__actions">
+                <a class="btn btn--sm" th:href="@{'/pledges/' + ${summary.pledge.id}}">View schedule</a>
+              </div>
+            </td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="empty" th:if="${#lists.isEmpty(pledges)}">
+      <span class="empty__title">No pledges yet</span>
+      <p>A pledge is a commitment paid over time: choose a total, an installment count and a frequency, and
+        Donorbase generates the dated schedule you can tick off as payments arrive.</p>
+      <a class="btn btn-primary" href="/pledges/new">Create the first pledge</a>
+    </div>
+  </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<script src="/js/app.js" defer></script>
+</body>
+</html>

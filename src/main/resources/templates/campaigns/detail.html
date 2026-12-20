@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${pageTitle})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: topbar}"></header>
+<dialog th:replace="~{fragments/layout :: palette}"></dialog>
+
+<main class="page" id="main">
+  <div class="wrap stack">
+
+    <div class="page-head">
+      <div class="page-head__text">
+        <p class="micro"><a href="/campaigns">← Campaigns</a></p>
+        <h1 th:text="${detail.progress.campaign.name}">Winter Warmth Fund</h1>
+        <p class="page-head__sub">
+          <span class="badge"
+                th:classappend="${detail.progress.campaign.status.name() == 'ACTIVE'} ? 'badge--live' : 'badge--muted'"
+                th:text="${detail.progress.campaign.status.label}">Active</span>
+          <span th:text="' · ' + ${@fmt.dateRange(detail.progress.campaign.startDate, detail.progress.campaign.endDate)}">· Oct 1, 2025 – Mar 31, 2026</span>
+        </p>
+      </div>
+      <div class="actions">
+        <a class="btn" th:href="@{'/campaigns/' + ${detail.progress.campaign.id} + '/edit'}">Edit</a>
+        <a class="btn btn-primary"
+           th:href="${'/gifts/new?campaignId=' + detail.progress.campaign.id + '&amp;returnTo=/campaigns/' + detail.progress.campaign.id}">Record a gift</a>
+      </div>
+    </div>
+
+    <section class="card" aria-label="Progress against goal">
+      <div class="split">
+        <div>
+          <span class="micro">Raised of goal</span>
+          <p class="tile__value" th:text="${@fmt.money(detail.progress.raised)} + ' of ' + ${@fmt.money(detail.progress.campaign.goalAmount)}">$10,000.00 of $25,000.00</p>
+        </div>
+        <div class="align-end">
+          <span class="micro">Progress</span>
+          <p class="tile__value" th:text="${detail.progress.percent} + '%'">40%</p>
+        </div>
+      </div>
+      <div class="progress-row">
+        <progress class="progress" th:value="${detail.progress.barPercent}" max="100"
+                  th:text="${detail.progress.percent} + '%'">40%</progress>
+        <div class="progress-row__legend">
+          <span th:text="${@fmt.money(detail.progress.remaining())} + ' still to raise'">$15,000.00 still to raise</span>
+          <span th:text="${#lists.size(detail.gifts)} + ' gifts attached'">3 gifts attached</span>
+        </div>
+      </div>
+      <p class="note-body" th:if="${detail.progress.campaign.description != null}"
+         th:text="${detail.progress.campaign.description}">Emergency heating grants…</p>
+    </section>
+
+    <section class="card" aria-label="Gifts to this campaign">
+      <div class="card__head">
+        <h2>Gifts to this campaign</h2>
+        <span class="micro" th:text="${#lists.size(detail.gifts)} + ' gifts'">3 gifts</span>
+      </div>
+
+      <div class="table-wrap" th:if="${!#lists.isEmpty(detail.gifts)}">
+        <table class="table table--stack">
+          <thead>
+          <tr>
+            <th scope="col">Donor</th>
+            <th scope="col">Date</th>
+            <th scope="col">Method</th>
+            <th scope="col" class="num">Amount</th>
+            <th scope="col"><span class="micro">Remove</span></th>
+          </tr>
+          </thead>
+          <tbody>
+          <tr th:each="gift : ${detail.gifts}">
+            <td data-label="Donor">
+              <a class="row-link" th:href="@{'/donors/' + ${gift.donor.id}}" th:text="${gift.donor.fullName}">Amara Okafor</a>
+              <div class="meta" th:if="${gift.note != null}" th:text="${gift.note}">Employer match included</div>
+            </td>
+            <td data-label="Date" th:text="${@fmt.date(gift.donatedAt)}">Feb 3, 2026</td>
+            <td data-label="Method" th:text="${gift.method.label}">Check</td>
+            <td data-label="Amount" class="num" th:text="${@fmt.money(gift.amount)}">$2,500.00</td>
+            <td data-label="">
+              <form class="table__actions" method="post" th:action="@{'/gifts/' + ${gift.id} + '/delete'}"
+                    data-confirm="Delete this gift? The donor and campaign totals are recalculated.">
+                <input type="hidden" name="returnTo" th:value="@{'/campaigns/' + ${detail.progress.campaign.id}}">
+                <button type="submit" class="btn btn-danger btn--sm" data-busy="Deleting…">Delete</button>
+              </form>
+            </td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="empty" th:if="${#lists.isEmpty(detail.gifts)}">
+        <span class="empty__title">No gifts to this campaign yet</span>
+        <p>Record a gift and choose this campaign — the progress bar above updates as soon as it is saved.</p>
+        <a class="btn btn-primary"
+           th:href="${'/gifts/new?campaignId=' + detail.progress.campaign.id + '&amp;returnTo=/campaigns/' + detail.progress.campaign.id}">Record a gift</a>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<script src="/js/app.js" defer></script>
+</body>
+</html>

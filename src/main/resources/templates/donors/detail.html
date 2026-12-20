@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${pageTitle})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: topbar}"></header>
+<dialog th:replace="~{fragments/layout :: palette}"></dialog>
+
+<main class="page" id="main">
+  <div class="wrap stack">
+
+    <div class="page-head">
+      <div class="page-head__text">
+        <p class="micro"><a href="/donors">← Donors</a></p>
+        <h1 th:text="${detail.donor.fullName}">Amara Okafor</h1>
+        <p class="page-head__sub"
+           th:text="${detail.giftCount} + ' gifts · ' + ${@fmt.money(detail.lifetimeTotal)} + ' lifetime'">2 gifts · $3,700.00 lifetime</p>
+      </div>
+      <div class="actions">
+        <a class="btn" th:href="@{'/donors/' + ${detail.donor.id} + '/statement'}">Year-end statement</a>
+        <a class="btn" th:href="@{'/donors/' + ${detail.donor.id} + '/edit'}">Edit</a>
+        <a class="btn btn-primary"
+           th:href="${'/gifts/new?donorId=' + detail.donor.id + '&amp;returnTo=/donors/' + detail.donor.id}">Record a gift</a>
+      </div>
+    </div>
+
+    <div class="grid-tiles" aria-label="Giving summary">
+      <div class="tile">
+        <span class="tile__label">Lifetime given</span>
+        <span class="tile__value" th:text="${@fmt.money(detail.lifetimeTotal)}">$3,700.00</span>
+      </div>
+      <div class="tile">
+        <span class="tile__label">Gifts recorded</span>
+        <span class="tile__value" th:text="${detail.giftCount}">2</span>
+      </div>
+      <div class="tile">
+        <span class="tile__label">Most recent gift</span>
+        <span class="tile__value"
+              th:text="${#lists.isEmpty(detail.gifts) ? '—' : @fmt.money(detail.gifts[0].amount)}">$2,500.00</span>
+        <span class="tile__foot" th:if="${!#lists.isEmpty(detail.gifts)}"
+              th:text="${@fmt.relative(detail.gifts[0].donatedAt)}">9 days ago</span>
+      </div>
+      <div class="tile">
+        <span class="tile__label">Contact</span>
+        <span class="tile__value tile__value--text"
+              th:text="${detail.donor.city != null ? detail.donor.city + (detail.donor.state != null ? ', ' + detail.donor.state : '') : 'No address on file'}">Oakland, CA</span>
+        <span class="tile__foot" th:text="${detail.donor.email ?: 'No email on file'}">amara.okafor@example.com</span>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <section class="card" aria-label="Giving history">
+        <div class="card__head">
+          <h2>Giving history</h2>
+          <span class="micro" th:text="${detail.giftCount} + ' gifts · newest first'">2 gifts · newest first</span>
+        </div>
+
+        <div class="table-wrap" th:if="${!#lists.isEmpty(detail.gifts)}">
+          <table class="table table--stack">
+            <thead>
+            <tr>
+              <th scope="col">Date</th>
+              <th scope="col">Campaign</th>
+              <th scope="col">Method</th>
+              <th scope="col" class="num">Amount</th>
+              <th scope="col"><span class="micro">Remove</span></th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="gift : ${detail.gifts}">
+              <td data-label="Date" th:text="${@fmt.date(gift.donatedAt)}">Feb 3, 2026</td>
+              <td data-label="Campaign">
+                <a th:if="${gift.campaign != null}" th:href="@{'/campaigns/' + ${gift.campaign.id}}"
+                   th:text="${gift.campaign.name}">Winter Warmth Fund</a>
+                <span th:if="${gift.campaign == null}" class="muted">Unassigned</span>
+                <div class="meta" th:if="${gift.note != null}" th:text="${gift.note}">Employer match included</div>
+              </td>
+              <td data-label="Method" th:text="${gift.method.label}">Check</td>
+              <td data-label="Amount" class="num" th:text="${@fmt.money(gift.amount)}">$2,500.00</td>
+              <td data-label="">
+                <form class="table__actions" method="post" th:action="@{'/gifts/' + ${gift.id} + '/delete'}"
+                      data-confirm="Delete this gift? The donor and campaign totals are recalculated.">
+                  <input type="hidden" name="returnTo" th:value="@{'/donors/' + ${detail.donor.id}}">
+                  <button type="submit" class="btn btn-danger btn--sm" data-busy="Deleting…">Delete</button>
+                </form>
+              </td>
+            </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="empty" th:if="${#lists.isEmpty(detail.gifts)}">
+          <span class="empty__title">No gifts yet</span>
+          <p>Record the first gift from this donor and it will show up here, on the dashboard and in the
+            campaign totals.</p>
+          <a class="btn btn-primary"
+             th:href="${'/gifts/new?donorId=' + detail.donor.id + '&amp;returnTo=/donors/' + detail.donor.id}">Record a gift</a>
+        </div>
+      </section>
+
+      <section class="card" aria-label="Contact details">
+        <div class="card__head">
+          <h2>Contact details</h2>
+          <a class="link-quiet" th:href="@{'/donors/' + ${detail.donor.id} + '/edit'}">Edit</a>
+        </div>
+        <dl class="contact-list">
+          <div>
+            <dt>Email</dt>
+            <dd th:text="${detail.donor.email ?: '—'}">amara.okafor@example.com</dd>
+          </div>
+          <div>
+            <dt>Phone</dt>
+            <dd th:text="${detail.donor.phone ?: '—'}">(415) 555-0142</dd>
+          </div>
+          <div>
+            <dt>Postal address</dt>
+            <dd>
+              <address class="address" th:if="${detail.donor.hasPostalAddress()}">
+                <span th:if="${detail.donor.street != null}" th:text="${detail.donor.street}">218 Larkspur Lane</span>
+                <br th:if="${detail.donor.street != null}">
+                <span th:text="${(detail.donor.city ?: '') + (detail.donor.state != null ? (detail.donor.city != null ? ', ' : '') + detail.donor.state : '') + (detail.donor.postalCode != null ? ' ' + detail.donor.postalCode : '')}">Oakland, CA 94611</span>
+              </address>
+              <span th:if="${!detail.donor.hasPostalAddress()}" class="muted">No address on file</span>
+            </dd>
+          </div>
+          <div>
+            <dt>Notes</dt>
+            <dd>
+              <span class="note-body" th:if="${detail.donor.notes != null}"
+                    th:text="${detail.donor.notes}">Board member since 2019.</span>
+              <span class="muted" th:if="${detail.donor.notes == null}">No notes yet</span>
+            </dd>
+          </div>
+          <div>
+            <dt>Donor since</dt>
+            <dd th:text="${@fmt.date(detail.donor.createdAt)}">Mar 1, 2025</dd>
+          </div>
+        </dl>
+      </section>
+    </div>
+  </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<script src="/js/app.js" defer></script>
+</body>
+</html>

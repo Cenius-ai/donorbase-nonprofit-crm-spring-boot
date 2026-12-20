@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${pageTitle})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: topbar}"></header>
+<dialog th:replace="~{fragments/layout :: palette}"></dialog>
+
+<main class="page" id="main">
+  <div class="wrap stack">
+
+    <div class="page-head">
+      <div class="page-head__text">
+        <h1 th:text="${donor == null} ? 'Add donor' : 'Edit donor'">Add donor</h1>
+        <p class="page-head__sub" th:if="${donor == null}">First and last name are required; the email address is
+          validated when you fill it in.</p>
+        <p class="page-head__sub" th:if="${donor != null}" th:text="'Updating ' + ${donor.fullName}">Updating Amara Okafor</p>
+      </div>
+      <div class="actions">
+        <a class="btn btn-ghost" th:href="${donor != null} ? @{'/donors/' + ${donor.id}} : @{/donors}">Cancel</a>
+      </div>
+    </div>
+
+    <form class="card form" method="post"
+          th:action="${donor != null} ? @{'/donors/' + ${donor.id}} : @{/donors}"
+          th:object="${form}" novalidate>
+      <div class="form-grid">
+        <div class="field">
+          <label for="firstName">First name <span class="muted">(required)</span></label>
+          <input type="text" id="firstName" th:field="*{firstName}" autocomplete="given-name"
+                 th:attr="aria-invalid=${#fields.hasErrors('firstName')} ? 'true' : null">
+          <p class="field__error" th:if="${#fields.hasErrors('firstName')}" th:errors="*{firstName}">First name is required</p>
+        </div>
+        <div class="field">
+          <label for="lastName">Last name <span class="muted">(required)</span></label>
+          <input type="text" id="lastName" th:field="*{lastName}" autocomplete="family-name"
+                 th:attr="aria-invalid=${#fields.hasErrors('lastName')} ? 'true' : null">
+          <p class="field__error" th:if="${#fields.hasErrors('lastName')}" th:errors="*{lastName}">Last name is required</p>
+        </div>
+        <div class="field">
+          <label for="email">Email</label>
+          <input type="email" id="email" th:field="*{email}" autocomplete="email" placeholder="name@example.org"
+                 th:attr="aria-invalid=${#fields.hasErrors('email')} ? 'true' : null">
+          <p class="field__error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}">Enter a valid email</p>
+        </div>
+        <div class="field">
+          <label for="phone">Phone</label>
+          <input type="text" id="phone" th:field="*{phone}" autocomplete="tel" placeholder="(415) 555-0142">
+          <p class="field__error" th:if="${#fields.hasErrors('phone')}" th:errors="*{phone}">Check the phone number</p>
+        </div>
+        <div class="field field--wide">
+          <label for="street">Street address</label>
+          <input type="text" id="street" th:field="*{street}" autocomplete="street-address"
+                 th:attr="aria-invalid=${#fields.hasErrors('street')} ? 'true' : null">
+          <p class="field__error" th:if="${#fields.hasErrors('street')}" th:errors="*{street}">Check the street</p>
+        </div>
+        <div class="field">
+          <label for="city">City</label>
+          <input type="text" id="city" th:field="*{city}" autocomplete="address-level2">
+        </div>
+        <div class="field">
+          <label for="state">State</label>
+          <input type="text" id="state" th:field="*{state}" autocomplete="address-level1">
+        </div>
+        <div class="field">
+          <label for="postalCode">Postal code</label>
+          <input type="text" id="postalCode" th:field="*{postalCode}" autocomplete="postal-code"
+                 inputmode="numeric">
+        </div>
+        <div class="field field--wide">
+          <label for="notes">Notes</label>
+          <textarea id="notes" th:field="*{notes}" rows="4"
+                    placeholder="Volunteer interests, stewardship preferences, matching-gift details…"></textarea>
+          <p class="field__hint">Visible to everyone signed in to this instance. Shown on the donor page, not on
+            the statement.</p>
+          <p class="field__error" th:if="${#fields.hasErrors('notes')}" th:errors="*{notes}">Notes are too long</p>
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary" data-busy="Saving…"
+                th:text="${donor == null} ? 'Save donor' : 'Save changes'">Save donor</button>
+        <a class="btn btn-ghost" th:href="${donor != null} ? @{'/donors/' + ${donor.id}} : @{/donors}">Cancel</a>
+      </div>
+    </form>
+
+    <form th:if="${donor != null}" class="card" method="post"
+          th:action="@{'/donors/' + ${donor.id} + '/delete'}"
+          data-confirm="Delete this donor together with their gifts and pledges? This cannot be undone.">
+      <div class="split">
+        <div>
+          <h2>Delete this donor</h2>
+          <p class="meta">Removes the donor, every gift recorded against them and their pledge schedules.</p>
+        </div>
+        <button type="submit" class="btn btn-danger" data-busy="Deleting…">Delete donor</button>
+      </div>
+    </form>
+  </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<script src="/js/app.js" defer></script>
+</body>
+</html>

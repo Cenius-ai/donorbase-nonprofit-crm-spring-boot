@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${pageTitle})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: topbar}"></header>
+<dialog th:replace="~{fragments/layout :: palette}"></dialog>
+
+<main class="page" id="main">
+  <div class="wrap stack">
+
+    <div class="page-head">
+      <div class="page-head__text">
+        <h1>Record a gift</h1>
+        <p class="page-head__sub">A gift counts towards the donor's lifetime total and, when you pick one, towards a
+          campaign's progress. Amounts are stored to the cent.</p>
+      </div>
+      <div class="actions">
+        <a class="btn btn-ghost" th:href="${form.returnTo ?: '/dashboard'}">Cancel</a>
+      </div>
+    </div>
+
+    <form class="card form" method="post" th:action="@{/gifts}" th:object="${form}" novalidate>
+      <input type="hidden" th:field="*{returnTo}">
+
+      <div class="form-grid">
+        <div class="field">
+          <label for="donorId">Donor <span class="muted">(required)</span></label>
+          <select id="donorId" th:field="*{donorId}" required
+                  th:attr="aria-invalid=${#fields.hasErrors('donorId')} ? 'true' : null">
+            <option value="">Select a donor…</option>
+            <option th:each="option : ${donorOptions}" th:value="${option.id}"
+                    th:text="${option.fullName + (option.email != null ? ' · ' + option.email : '')}">Amara Okafor</option>
+          </select>
+          <p class="field__error" th:if="${#fields.hasErrors('donorId')}" th:errors="*{donorId}">Select a donor</p>
+        </div>
+
+        <div class="field">
+          <label for="campaignId">Campaign</label>
+          <select id="campaignId" th:field="*{campaignId}">
+            <option value="">No campaign</option>
+            <option th:each="option : ${campaignOptions}" th:value="${option.id}"
+                    th:text="${option.name}">Winter Warmth Fund</option>
+          </select>
+          <p class="field__hint">Optional — unattached gifts still count towards the donor's lifetime total.</p>
+          <p class="field__error" th:if="${#fields.hasErrors('campaignId')}" th:errors="*{campaignId}">Choose a campaign</p>
+        </div>
+
+        <div class="field">
+          <label for="amount">Amount (USD) <span class="muted">(required)</span></label>
+          <input type="number" id="amount" th:field="*{amount}" min="0.01" step="0.01" inputmode="decimal"
+                 placeholder="250.00"
+                 th:attr="aria-invalid=${#fields.hasErrors('amount')} ? 'true' : null">
+          <p class="field__error" th:if="${#fields.hasErrors('amount')}" th:errors="*{amount}">Enter an amount above $0.00</p>
+        </div>
+
+        <div class="field">
+          <label for="donatedAt">Gift date <span class="muted">(required)</span></label>
+          <input type="date" id="donatedAt" th:field="*{donatedAt}" th:attr="max=${today}, aria-invalid=${#fields.hasErrors('donatedAt')} ? 'true' : null">
+          <p class="field__hint">Today or earlier — future-dated gifts are rejected.</p>
+          <p class="field__error" th:if="${#fields.hasErrors('donatedAt')}" th:errors="*{donatedAt}">Choose a valid date</p>
+        </div>
+
+        <div class="field">
+          <label for="method">Method</label>
+          <select id="method" th:field="*{method}">
+            <option th:each="option : ${methods}" th:value="${option}" th:text="${option.label}">Card</option>
+          </select>
+        </div>
+
+        <div class="field field--wide">
+          <label for="note">Note</label>
+          <textarea id="note" th:field="*{note}" rows="3"
+                    placeholder="Employer match, memorial tribute, cheque number…"></textarea>
+          <p class="field__error" th:if="${#fields.hasErrors('note')}" th:errors="*{note}">Note is too long</p>
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary" data-busy="Saving gift…">Save gift</button>
+        <a class="btn btn-ghost" th:href="${form.returnTo ?: '/dashboard'}">Cancel</a>
+        <span class="meta" th:if="${form.returnTo != null}" th:text="'You will return to ' + ${form.returnTo} + ' after saving.'">You will return to the donor page after saving.</span>
+      </div>
+    </form>
+  </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<script src="/js/app.js" defer></script>
+</body>
+</html>

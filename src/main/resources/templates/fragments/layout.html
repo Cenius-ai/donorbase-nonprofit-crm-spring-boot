@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:fragment="head(pageTitle)">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title th:text="${pageTitle != null} ? ${pageTitle} + ' · Donorbase' : 'Donorbase · Nonprofit CRM'">Donorbase · Nonprofit CRM</title>
+  <meta name="description" content="Donorbase is a self-hosted donor CRM: donors, campaigns, pledge schedules and year-end giving statements.">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+
+<header th:fragment="topbar" class="topbar">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="topbar__left">
+    <a class="brand" href="/dashboard">
+      <span class="brand__mark" aria-hidden="true">◆</span>
+      <span>Donorbase</span>
+    </a>
+    <span class="crumb" th:if="${pageTitle != null}">
+      <span class="crumb__sep" aria-hidden="true">/</span>
+      <span class="crumb__current" th:text="${pageTitle}">Dashboard</span>
+    </span>
+  </div>
+
+  <nav class="topbar__nav" aria-label="Primary" sec:authorize="isAuthenticated()">
+    <a class="nav-link" href="/dashboard"
+       th:attr="aria-current=${currentPath == '/dashboard'} ? 'page' : null">Dashboard</a>
+    <a class="nav-link" href="/donors"
+       th:attr="aria-current=${currentPath != null and (currentPath == '/donors' or #strings.startsWith(currentPath, '/donors/'))} ? 'page' : null">Donors</a>
+    <a class="nav-link" href="/campaigns"
+       th:attr="aria-current=${currentPath != null and (currentPath == '/campaigns' or #strings.startsWith(currentPath, '/campaigns/'))} ? 'page' : null">Campaigns</a>
+    <a class="nav-link" href="/pledges"
+       th:attr="aria-current=${currentPath != null and (currentPath == '/pledges' or #strings.startsWith(currentPath, '/pledges/'))} ? 'page' : null">Pledges</a>
+  </nav>
+
+  <div class="topbar__right" sec:authorize="isAuthenticated()">
+    <button type="button" class="palette-trigger" data-palette-open aria-haspopup="dialog">
+      <span class="palette-trigger__label">Search</span>
+      <span class="palette__key">⌘K</span>
+    </button>
+    <span class="who" th:if="${currentUserName != null}">
+      <span class="avatar" aria-hidden="true" th:text="${currentUserInitials}">CR</span>
+      <span class="who__name" th:text="${currentUserName}">Casey Rivera</span>
+    </span>
+    <form class="inline-form" th:action="@{/logout}" method="post">
+      <button type="submit" class="btn btn-ghost">Sign out</button>
+    </form>
+  </div>
+
+  <div class="topbar__right" sec:authorize="!isAuthenticated()">
+    <a class="btn btn-ghost" href="/login">Sign in</a>
+    <a class="btn btn-primary btn--sm" href="/register">Create account</a>
+  </div>
+</header>
+
+<dialog th:fragment="palette" class="palette" id="palette" aria-label="Command palette">
+  <div class="palette__inner">
+    <div class="palette__field">
+      <span class="mono muted" aria-hidden="true">▸</span>
+      <input type="text" id="palette-input" data-palette-input autocomplete="off"
+             aria-label="Jump to a page, donor or campaign"
+             placeholder="Jump to a page, donor or campaign…" aria-controls="palette-list">
+      <span class="palette__key">Esc</span>
+    </div>
+    <ul class="palette__list" id="palette-list" role="listbox" aria-label="Commands">
+      <li class="palette__group" role="presentation">Go to</li>
+      <li><a class="palette__item" href="/dashboard" data-palette-item data-label="dashboard overview">Dashboard <small>overview</small></a></li>
+      <li><a class="palette__item" href="/donors" data-palette-item data-label="donors directory list">Donors <small>directory</small></a></li>
+      <li><a class="palette__item" href="/campaigns" data-palette-item data-label="campaigns list progress">Campaigns <small>progress</small></a></li>
+      <li><a class="palette__item" href="/pledges" data-palette-item data-label="pledges schedules">Pledges <small>schedules</small></a></li>
+      <li class="palette__group" role="presentation">Create</li>
+      <li><a class="palette__item" href="/donors/new" data-palette-item data-label="add donor new">Add a donor <small>donors</small></a></li>
+      <li><a class="palette__item" href="/gifts/new" data-palette-item data-label="record gift new donation">Record a gift <small>gifts</small></a></li>
+      <li><a class="palette__item" href="/campaigns/new" data-palette-item data-label="add campaign new">Add a campaign <small>campaigns</small></a></li>
+      <li><a class="palette__item" href="/pledges/new" data-palette-item data-label="new pledge create">New pledge <small>pledges</small></a></li>
+      <th:block th:if="${paletteDonors != null and !#lists.isEmpty(paletteDonors)}">
+        <li class="palette__group" role="presentation">Donors</li>
+        <li th:each="donor : ${paletteDonors}">
+          <a class="palette__item" th:href="@{'/donors/' + ${donor.id}}"
+             th:attr="data-label=${donor.fullName + ' ' + (donor.email ?: '')}"
+             data-palette-item>
+            <span th:text="${donor.fullName}">Amara Okafor</span>
+            <small th:text="${donor.email ?: 'no email'}">amara.okafor@example.com</small>
+          </a>
+        </li>
+      </th:block>
+      <th:block th:if="${paletteCampaigns != null and !#lists.isEmpty(paletteCampaigns)}">
+        <li class="palette__group" role="presentation">Campaigns</li>
+        <li th:each="campaign : ${paletteCampaigns}">
+          <a class="palette__item" th:href="@{'/campaigns/' + ${campaign.id}}"
+             th:attr="data-label=${campaign.name}"
+             data-palette-item>
+            <span th:text="${campaign.name}">Winter Warmth Fund</span>
+            <small th:text="${campaign.status.label}">Active</small>
+          </a>
+        </li>
+      </th:block>
+      <li class="palette__empty" data-palette-empty hidden>Nothing matches that search.</li>
+    </ul>
+  </div>
+</dialog>
+
+<footer th:fragment="footer" class="footer">
+  <div class="wrap split">
+    <span>◆ Donorbase — self-hosted donor CRM. Runs entirely on your own machine.</span>
+    <span class="mono">Spring Boot · H2 · no outbound network</span>
+  </div>
+</footer>
+
+</body>
+</html>

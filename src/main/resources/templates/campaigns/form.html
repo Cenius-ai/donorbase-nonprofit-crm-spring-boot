@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${pageTitle})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: topbar}"></header>
+<dialog th:replace="~{fragments/layout :: palette}"></dialog>
+
+<main class="page" id="main">
+  <div class="wrap stack">
+
+    <div class="page-head">
+      <div class="page-head__text">
+        <h1 th:text="${campaign == null} ? 'Add campaign' : 'Edit campaign'">Add campaign</h1>
+        <p class="page-head__sub" th:if="${campaign == null}">Name and goal are required. The end date is optional;
+          if you set it, it must not be before the start date.</p>
+        <p class="page-head__sub" th:if="${campaign != null}" th:text="'Updating ' + ${campaign.name}">Updating Winter Warmth Fund</p>
+      </div>
+      <div class="actions">
+        <a class="btn btn-ghost" th:href="${campaign != null} ? @{'/campaigns/' + ${campaign.id}} : @{/campaigns}">Cancel</a>
+      </div>
+    </div>
+
+    <form class="card form" method="post"
+          th:action="${campaign != null} ? @{'/campaigns/' + ${campaign.id}} : @{/campaigns}"
+          th:object="${form}" novalidate>
+      <div class="form-grid">
+        <div class="field field--wide">
+          <label for="name">Campaign name <span class="muted">(required)</span></label>
+          <input type="text" id="name" th:field="*{name}" placeholder="Winter Warmth Fund"
+                 th:attr="aria-invalid=${#fields.hasErrors('name')} ? 'true' : null">
+          <p class="field__error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}">Campaign name is required</p>
+        </div>
+        <div class="field">
+          <label for="goalAmount">Goal amount (USD) <span class="muted">(required)</span></label>
+          <input type="number" id="goalAmount" th:field="*{goalAmount}" min="0.01" step="0.01"
+                 inputmode="decimal" placeholder="25000.00"
+                 th:attr="aria-invalid=${#fields.hasErrors('goalAmount')} ? 'true' : null">
+          <p class="field__hint">Stored to the cent. Progress is raised ÷ goal.</p>
+          <p class="field__error" th:if="${#fields.hasErrors('goalAmount')}" th:errors="*{goalAmount}">Enter a goal above $0.00</p>
+        </div>
+        <div class="field">
+          <label for="status">Status</label>
+          <select id="status" th:field="*{status}">
+            <option th:each="option : ${T(org.donorbase.domain.CampaignStatus).values()}"
+                    th:value="${option}" th:text="${option.label}">Active</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="startDate">Start date <span class="muted">(required)</span></label>
+          <input type="date" id="startDate" th:field="*{startDate}"
+                 th:attr="aria-invalid=${#fields.hasErrors('startDate')} ? 'true' : null">
+          <p class="field__error" th:if="${#fields.hasErrors('startDate')}" th:errors="*{startDate}">Choose a start date</p>
+        </div>
+        <div class="field">
+          <label for="endDate">End date</label>
+          <input type="date" id="endDate" th:field="*{endDate}"
+                 th:attr="aria-invalid=${#fields.hasErrors('endDate')} ? 'true' : null">
+          <p class="field__hint">Optional — leave blank for an open-ended campaign.</p>
+          <p class="field__error" th:if="${#fields.hasErrors('endDate')}" th:errors="*{endDate}">Check the end date</p>
+        </div>
+        <div class="field field--wide">
+          <label for="description">Description</label>
+          <textarea id="description" th:field="*{description}" rows="4"
+                    placeholder="What the money pays for, and who it reaches."></textarea>
+          <p class="field__error" th:if="${#fields.hasErrors('description')}" th:errors="*{description}">Description is too long</p>
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary" data-busy="Saving…"
+                th:text="${campaign == null} ? 'Save campaign' : 'Save changes'">Save campaign</button>
+        <a class="btn btn-ghost" th:href="${campaign != null} ? @{'/campaigns/' + ${campaign.id}} : @{/campaigns}">Cancel</a>
+      </div>
+    </form>
+
+    <form th:if="${campaign != null}" class="card" method="post"
+          th:action="@{'/campaigns/' + ${campaign.id} + '/delete'}"
+          data-confirm="Delete this campaign? Its gifts are kept and stay attached to their donors.">
+      <div class="split">
+        <div>
+          <h2>Delete this campaign</h2>
+          <p class="meta">Gifts already recorded are not deleted — they stay on each donor's giving history and are
+            simply detached from this campaign.</p>
+        </div>
+        <button type="submit" class="btn btn-danger" data-busy="Deleting…">Delete campaign</button>
+      </div>
+    </form>
+  </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<script src="/js/app.js" defer></script>
+</body>
+</html>
