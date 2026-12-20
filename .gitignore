@@ -1,0 +1,16 @@
+.gradle/
+build/
+out/
+data/
+*.log
+*.h2.db
+*.trace.db
+
+.env
+.env.local
+
+.idea/
+*.iml
+*.iws
+.vscode/
+.DS_Store
