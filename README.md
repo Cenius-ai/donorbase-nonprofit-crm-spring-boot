@@ -88,7 +88,7 @@ _Full guide: [`USAGE.md`](USAGE.md)_
 
 ## Architecture
 
-Folder layout: `data/`, `gradle/`, `scripts/`, `src/`. One command (`./install.sh`) covers dependency setup and demo-data seeding. Built in Spring Boot (113 files). Installation walkthrough: [`INSTALL.md`](INSTALL.md).
+Folder layout: `data/`, `gradle/`, `scripts/`, `src/`. One command (`./install.sh`) covers dependency setup and demo-data seeding. Built in Spring Boot (101 files). Installation walkthrough: [`INSTALL.md`](INSTALL.md).
 
 ## FAQ
 
