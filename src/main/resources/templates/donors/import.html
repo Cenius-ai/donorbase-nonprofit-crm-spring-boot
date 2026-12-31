@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${pageTitle})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: topbar}"></header>
+<dialog th:replace="~{fragments/layout :: palette}"></dialog>
+<main class="page" id="main">
+  <div class="wrap stack">
+    <div class="page-head">
+      <div class="page-head__text">
+        <h1>Import donors</h1>
+        <p class="page-head__sub">Preview up to 500 new donors. Existing donors will stay unchanged.</p>
+      </div>
+      <a class="btn btn-ghost" href="/donors">Back to donors</a>
+    </div>
+    <form class="card form" method="post" enctype="multipart/form-data" th:action="@{/donors/import}">
+      <div class="field">
+        <label for="file">UTF-8 CSV file</label>
+        <input id="file" name="file" type="file" accept=".csv,text/csv" required aria-describedby="csv-help">
+        <p class="field__hint" id="csv-help">Start with <code>name,email,phone,company</code>.
+          The first word is the first name and the rest is the required last name. Company is saved in Notes.</p>
+      </div>
+      <button class="btn" type="submit">Preview donors</button>
+      <p role="alert" class="field__error" th:if="${error}" th:text="${error}"></p>
+    </form>
+    <section class="card stack" th:if="${!#lists.isEmpty(rows)}">
+      <h2>Preview</h2>
+      <p role="alert" th:unless="${previewId}">Fix the highlighted rows and upload the file again. No donors were saved.</p>
+      <div class="table-wrap">
+        <table class="table table--stack">
+          <caption class="micro u-caption">Donors from the uploaded file</caption>
+          <thead><tr>
+            <th scope="col">Line</th><th scope="col">First name</th><th scope="col">Last name</th>
+            <th scope="col">Email</th><th scope="col">Phone</th><th scope="col">Notes</th><th scope="col">Status</th>
+          </tr></thead>
+          <tbody><tr th:each="row : ${rows}">
+            <th scope="row" th:text="|Line ${row.line}|"></th>
+            <td data-label="First name" th:text="${row.donor.firstName}"></td>
+            <td data-label="Last name" th:text="${row.donor.lastName}"></td>
+            <td data-label="Email" th:text="${row.donor.email}"></td>
+            <td data-label="Phone" th:text="${row.donor.phone}"></td>
+            <td data-label="Notes" th:text="${row.donor.notes}"></td>
+            <td data-label="Status">
+              <span th:if="${row.errors.isEmpty()}">Ready</span>
+              <p class="field__error" th:each="message : ${row.errors}" th:text="${message}"></p>
+            </td>
+          </tr></tbody>
+        </table>
+      </div>
+      <form method="post" th:if="${previewId}" th:action="@{/donors/import/confirm}">
+        <input type="hidden" name="previewId" th:value="${previewId}">
+        <button class="btn btn-primary" type="submit" th:text="|Import ${#lists.size(rows)} donors|">Import donors</button>
+      </form>
+    </section>
+  </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<script src="/js/app.js" defer></script>
+</body>
+</html>

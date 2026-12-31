@@ -31,6 +31,7 @@ dependencies {
     implementation 'org.springframework.boot:spring-boot-starter-validation'
     implementation 'org.springframework.boot:spring-boot-starter-security'
     implementation 'org.thymeleaf.extras:thymeleaf-extras-springsecurity6'
+    implementation 'org.apache.commons:commons-csv:1.14.1'
     runtimeOnly 'com.h2database:h2'
 
     // The suite drives the real HTTP layer with MockMvc; Mockito is not needed and its
