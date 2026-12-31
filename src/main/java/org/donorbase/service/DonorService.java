@@ -81,6 +81,11 @@ public class DonorService {
     }
 
     @Transactional
+    public void importDonors(List<DonorForm> forms) {
+        forms.forEach(this::create);
+    }
+
+    @Transactional
     public Donor update(Long id, DonorForm form) {
         Donor donor = find(id);
         apply(form, donor);
